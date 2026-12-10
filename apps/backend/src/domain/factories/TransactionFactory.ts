@@ -13,6 +13,7 @@ export interface ImportTransactionData {
   type: "INCOME" | "EXPENSE" | "INVESTMENT";
   description: string;
   currency: string;
+  accountId?: string;
 }
 
 /**
@@ -79,6 +80,10 @@ export class TransactionFactory {
         data.description || "",
         id,
       );
+
+      if (transaction.isSuccess() && data.accountId) {
+        transaction.getValue().assignToAccount(data.accountId);
+      }
 
       return transaction;
     } catch (error) {

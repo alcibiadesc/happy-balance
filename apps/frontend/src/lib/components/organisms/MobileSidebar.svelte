@@ -2,6 +2,7 @@
   import { X } from 'lucide-svelte';
   import Brand from '../atoms/Brand.svelte';
   import NavList from '../molecules/NavList.svelte';
+  import EntitySwitcher from '../molecules/EntitySwitcher.svelte';
 
   interface Props {
     isOpen: boolean;
@@ -33,6 +34,8 @@
         <X size={20} strokeWidth={2} />
       </button>
     </header>
+
+    <EntitySwitcher />
 
     <!-- Mobile Navigation (incluye Importar y Ajustes en mobile) -->
     <nav class="mobile-sidebar-navigation">

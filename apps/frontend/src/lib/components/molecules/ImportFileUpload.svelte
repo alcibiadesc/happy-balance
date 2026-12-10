@@ -22,7 +22,7 @@
   <div class="upload-area">
     <input
       type="file"
-      accept=".csv"
+      accept=".csv,.xlsx"
       multiple
       onchange={onFileSelect}
       class="upload-input"

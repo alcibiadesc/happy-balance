@@ -19,6 +19,8 @@
 #   hb cuadre     [--desde FECHA]                  ingresos/gastos/neto por mes
 #   hb dudas                                       lo que sigue sin categoría
 #   hb backup                                      pg_dump comprimido antes de tocar nada
+#   hb importar [--simular] FICHERO...             carga extractos (N26 CSV, Santander XLSX) sin duplicar
+#   hb cuentas                                     cuentas por entidad, con movimientos y última fecha
 #
 # Formato de `aplicar` (TAB entre campos, # para comentarios):
 #   SUPABASE           Archivo Abisal - Infra
@@ -37,6 +39,8 @@
 set -eu
 
 CONTAINER="${HB_CONTAINER:-happy-balance-postgres}"
+BACKEND="${HB_BACKEND:-happy-balance-backend}"
+USUARIO="${HB_USUARIO:-}"
 DB="${HB_DB:-happy_balance}"
 DBUSER="${HB_DBUSER:-postgres}"
 BACKUP_DIR="${HB_BACKUP_DIR:-/volume1/Timemachine/db_backups/happy-balance}"
@@ -443,9 +447,42 @@ cmd_backup() {
   ls -l "$destino"
 }
 
+cmd_cuentas() {
+  psql_raw <<SQL
+SELECT a.entity AS entidad, a.name AS cuenta, a.bank AS banco,
+       coalesce(a.iban, '-') AS iban, count(t.id) AS movimientos, max(t.date) AS ultima
+FROM accounts a LEFT JOIN transactions t ON t."accountId" = a.id
+GROUP BY a.id ORDER BY a.entity, a.name;
+SQL
+}
+
+# Copia cada extracto al contenedor del backend y lo importa con el mismo
+# lector y el mismo deduplicado que la web. Sin --simular, hace backup antes.
+cmd_importar() {
+  simular=""
+  if [ "${1:-}" = "--simular" ]; then simular="--simular"; shift; fi
+  [ $# -eq 0 ] && { echo "Uso: hb importar [--simular] FICHERO..." >&2; exit 1; }
+  [ -z "$simular" ] && cmd_backup >/dev/null
+  n=0
+  for fichero in "$@"; do
+    [ -f "$fichero" ] || { echo "No existe: $fichero" >&2; exit 1; }
+    n=$((n + 1))
+    destino="/tmp/hb-$$-$n-$(basename "$fichero")"
+    docker cp "$fichero" "$BACKEND:$destino" >/dev/null
+    set +e
+    docker exec -w /app "$BACKEND" node dist/scripts/import-statement.js $simular ${USUARIO:+--usuario="$USUARIO"} "$destino" 2>&1 \
+      | grep -v -e '^prisma:warn' -e 'OpenSSL' -e 'apt-get install'
+    set -e
+    docker exec "$BACKEND" rm -f "$destino"
+  done
+}
+
 [ $# -eq 0 ] && { usage; exit 1; }
 
 sub="$1"; shift
+case "$sub" in
+  importar) cmd_importar "$@"; exit 0 ;;
+esac
 parse_rango "$@"
 # shellcheck disable=SC2086
 set -- $REST
@@ -462,6 +499,7 @@ case "$sub" in
   cuadre)       cmd_cuadre ;;
   dudas)        cmd_dudas ;;
   backup)       cmd_backup ;;
+  cuentas)      cmd_cuentas ;;
   -h|--help|help) usage ;;
   *) echo "Subcomando desconocido: $sub" >&2; usage; exit 1 ;;
 esac

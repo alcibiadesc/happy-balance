@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import { entitySql } from '../context/entityScope';
 
 interface MonthlyMetrics {
   year: number;
@@ -60,6 +61,7 @@ export class PrismaDashboardRepository {
         AND t.date <= ${endDate}
         AND t.hidden = false
         AND t."userId" = ${this.userId}
+        ${entitySql('t')}
       GROUP BY
         CASE
           WHEN c.type = 'investment' THEN 'INVESTMENT'
@@ -132,6 +134,7 @@ export class PrismaDashboardRepository {
         AND t.date <= ${endDate}
         AND t.hidden = false
         AND t."userId" = ${this.userId}
+        ${entitySql('t')}
         AND (
           -- INCOME transactions only count for INCOME categories
           (t.type = 'INCOME' AND c.type = 'income')
@@ -179,6 +182,7 @@ export class PrismaDashboardRepository {
         AND t.date <= ${endDate}
         AND t.hidden = false
         AND t."userId" = ${this.userId}
+        ${entitySql('t')}
         AND (c.type IS NULL OR c.type != 'no_compute')
       GROUP BY
         EXTRACT(YEAR FROM t.date),
@@ -240,6 +244,7 @@ export class PrismaDashboardRepository {
       FROM transactions
       WHERE hidden = false
         AND "userId" = ${this.userId}
+        ${entitySql()}
       GROUP BY
         EXTRACT(YEAR FROM date),
         EXTRACT(MONTH FROM date)
@@ -273,6 +278,7 @@ export class PrismaDashboardRepository {
         AND date <= ${endDate}
         AND hidden = false
         AND "userId" = ${this.userId}
+        ${entitySql()}
       GROUP BY type, DATE_TRUNC('week', date)
       ORDER BY week DESC
     `;

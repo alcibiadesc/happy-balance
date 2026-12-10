@@ -3,7 +3,7 @@
   import { t } from '$lib/stores/i18n';
   import { onMount } from 'svelte';
   import { apiTransactions } from '$lib/stores/api-transactions';
-  import { parseCSV } from '$lib/utils/csv-parser';
+  import { previewStatement, toParsedTransactions } from '$lib/utils/statement-import';
 
   // Layout Components
   import PageContainer from '$lib/components/atoms/PageContainer.svelte';
@@ -82,7 +82,7 @@
   }
 
   function validateFile(file: File): { valid: boolean; errorKey?: string } {
-    if (!file.name.toLowerCase().endsWith('.csv')) {
+    if (!/\.(csv|xlsx)$/i.test(file.name)) {
       return { valid: false, errorKey: 'import.errors.invalid_file' };
     }
     if (file.size > MAX_FILE_SIZE_BYTES) {
@@ -115,51 +115,15 @@
 
   // ===== CSV PROCESSING =====
 
-  async function getCSVPreview(file: File): Promise<ParsedTransaction[]> {
-    const fileText = await file.text();
-    const parseResult = parseCSV(fileText);
-
-    if (parseResult.errors.length > 0) {
-      parseResult.errors.forEach((_error) => {
-        console.warn(`CSV parsing - Row ${_error.row}: ${_error.message}`);
-      });
-    }
-
-    if (parseResult.transactions.length === 0) {
+  async function getStatementPreview(file: File, fileIndex: number): Promise<ParsedTransaction[]> {
+    const preview = await previewStatement(file);
+    if (preview.transactions.length === 0) {
       throw new Error('import.errors.no_transactions');
     }
-
-    const transactionsForHashing = parseResult.transactions.map((tx) => ({
-      date: tx.date,
-      merchant: tx.partner,
-      amount: tx.amount,
-      currency: 'EUR',
-    }));
-
-    const { hashes: hashResults } = await apiTransactions.generateHashes(transactionsForHashing);
-
-    const transactionsWithHashes = parseResult.transactions.map((tx, index) => ({
+    return toParsedTransactions(preview, fileIndex).map((tx) => ({
       ...tx,
-      hash: hashResults[index]?.hash || tx.hash,
+      duplicateReason: tx.isDuplicate ? $t('import.duplicate_reasons.database') : undefined,
     }));
-
-    const transactionHashes = transactionsWithHashes.map((tx) => tx.hash);
-    const { results: duplicateResults } = await apiTransactions.checkDuplicates(transactionHashes);
-
-    const transactionsWithDuplicateInfo = transactionsWithHashes.map((tx) => {
-      const duplicateInfo = duplicateResults.find((r) => r.hash === tx.hash);
-      const isDuplicate = duplicateInfo?.isDuplicate || tx.isDuplicate;
-
-      return {
-        ...tx,
-        isDuplicate,
-        selected: !isDuplicate,
-        duplicateReason: isDuplicate ? $t('import.duplicate_reasons.database') : tx.duplicateReason,
-        isSuspectedDuplicate: duplicateInfo?.isDuplicate,
-      };
-    });
-
-    return transactionsWithDuplicateInfo;
   }
 
   async function handleFileUpload(event: Event): Promise<void> {
@@ -197,7 +161,7 @@
 
     for (let i = 0; i < selectedFiles.length; i++) {
       importProgress = i + 1;
-      const fileTransactions = await getCSVPreview(selectedFiles[i]);
+      const fileTransactions = await getStatementPreview(selectedFiles[i], i);
       allTransactions.push(...fileTransactions);
     }
 
@@ -246,15 +210,11 @@
 
       for (let i = 0; i < selectedFiles.length; i++) {
         importProgress = i + 1;
-        const result = await apiTransactions.importFile(selectedFiles[i], {
-          currency: 'EUR',
-          duplicateDetectionEnabled: true,
-          skipDuplicates: true,
-          autoCategorizationEnabled: true,
-        });
-
-        totalImported += result.imported || 0;
-        totalDuplicatesSkipped += result.duplicatesSkipped || 0;
+        const fileTransactions = await getStatementPreview(selectedFiles[i], i);
+        const fresh = fileTransactions.filter((tx) => !tx.isDuplicate);
+        if (fresh.length > 0) await apiTransactions.importSelectedTransactions(fresh);
+        totalImported += fresh.length;
+        totalDuplicatesSkipped += fileTransactions.length - fresh.length;
       }
 
       await finalizeImport(totalImported, totalDuplicatesSkipped, 0);

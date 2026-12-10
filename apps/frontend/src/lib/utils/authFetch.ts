@@ -1,5 +1,6 @@
 import { authStore } from '$lib/modules/auth/presentation/stores/authStore.svelte';
 import { getApiUrl } from '$lib/utils/api-url';
+import { entityHeaders } from '$lib/stores/entity';
 
 /**
  * Get authentication headers for API requests
@@ -8,6 +9,7 @@ export function getAuthHeaders(): Record<string, string> {
   const token = authStore.getAccessToken();
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
+    ...entityHeaders(),
   };
 
   if (token) {

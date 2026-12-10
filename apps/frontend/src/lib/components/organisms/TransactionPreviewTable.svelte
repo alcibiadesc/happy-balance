@@ -210,7 +210,12 @@
                 </td>
                 <td class="col-date"><div class="cell-content">{tx.date}</div></td>
                 <td class="col-partner"
-                  ><div class="cell-content" title={tx.partner}>{tx.partner}</div></td
+                  ><div class="cell-content" title={tx.partner}>{tx.partner}</div>
+                  {#if tx.account}
+                    <div class="cell-account">
+                      {tx.entity ? `${tx.account} · ${tx.entity}` : tx.account}
+                    </div>
+                  {/if}</td
                 >
                 <td class="col-description"
                   ><div class="cell-content" title={tx.description}>{tx.description}</div></td
@@ -537,5 +542,13 @@
     .transactions-table {
       min-width: 350px;
     }
+  }
+
+  .cell-account {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 </style>

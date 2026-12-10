@@ -12,7 +12,7 @@ const fileFilter = (_req: Request, file: Express.Multer.File, cb: multer.FileFil
     'text/plain', // Sometimes CSV files are served as text/plain
   ];
 
-  if (allowedMimeTypes.includes(file.mimetype) || file.originalname.endsWith('.csv')) {
+  if (allowedMimeTypes.includes(file.mimetype) || /\.(csv|xlsx)$/i.test(file.originalname)) {
     cb(null, true);
   } else {
     cb(new Error('Only CSV and Excel files are allowed'));

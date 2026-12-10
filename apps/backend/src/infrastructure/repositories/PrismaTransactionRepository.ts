@@ -5,6 +5,7 @@ import { TransactionId } from '@domain/value-objects/TransactionId';
 import { TransactionDate } from '@domain/value-objects/TransactionDate';
 import { TransactionType } from '@domain/entities/TransactionType';
 import { logger } from '@infrastructure/logging/logger';
+import { entityWhere } from '@infrastructure/context/entityScope';
 import {
   ITransactionRepository,
   TransactionFilters,
@@ -43,6 +44,7 @@ export class PrismaTransactionRepository implements ITransactionRepository {
           splitPercentage: snapshot.splitPercentage ?? null,
           linkedTransactionId: snapshot.linkedTransactionId || null,
           isReimbursement: snapshot.isReimbursement ?? false,
+          ...(snapshot.accountId ? { accountId: snapshot.accountId } : {}),
         },
         create: {
           id: snapshot.id,
@@ -62,6 +64,7 @@ export class PrismaTransactionRepository implements ITransactionRepository {
           splitPercentage: snapshot.splitPercentage ?? null,
           linkedTransactionId: snapshot.linkedTransactionId || null,
           isReimbursement: snapshot.isReimbursement ?? false,
+          accountId: snapshot.accountId ?? null,
         },
       });
 
@@ -101,6 +104,7 @@ export class PrismaTransactionRepository implements ITransactionRepository {
                 splitPercentage: snapshot.splitPercentage ?? null,
                 linkedTransactionId: snapshot.linkedTransactionId || null,
                 isReimbursement: snapshot.isReimbursement ?? false,
+                accountId: snapshot.accountId ?? null,
               },
             });
             savedCount++;
@@ -151,6 +155,7 @@ export class PrismaTransactionRepository implements ITransactionRepository {
       const prismaTransactions = await this.prisma.transaction.findMany({
         where: {
           userId: this.userId || 'default',
+          ...entityWhere(),
         },
         orderBy: [{ date: 'desc' }, { id: 'desc' }],
       });
@@ -413,6 +418,7 @@ export class PrismaTransactionRepository implements ITransactionRepository {
     try {
       const where = {
         userId: this.userId || 'default',
+        ...entityWhere(),
         date: {
           gte: startDate.value,
           lte: endDate.value,
@@ -668,6 +674,7 @@ export class PrismaTransactionRepository implements ITransactionRepository {
   private buildWhereClause(filters?: TransactionFilters) {
     const where: any = {
       userId: this.userId || 'default', // Always filter by userId
+      ...entityWhere(),
     };
 
     if (!filters) {
@@ -778,6 +785,7 @@ export class PrismaTransactionRepository implements ITransactionRepository {
         : undefined,
       linkedTransactionId: prismaTransaction.linkedTransactionId || undefined,
       isReimbursement: prismaTransaction.isReimbursement,
+      accountId: prismaTransaction.accountId || undefined,
     };
 
     const result = Transaction.fromSnapshot(snapshot);

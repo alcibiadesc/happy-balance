@@ -363,6 +363,7 @@ function createApiTransactionStore() {
         partner?: string;
         amount: number;
         description?: string;
+        accountId?: string;
       }>
     ) {
       try {
@@ -375,6 +376,7 @@ function createApiTransactionStore() {
             amount: tx.amount,
             description: tx.description || '',
             currency: 'EUR',
+            ...(tx.accountId ? { accountId: tx.accountId } : {}),
           })),
           currency: 'EUR',
           duplicateDetectionEnabled: true,

@@ -6,6 +6,7 @@
  */
 import { browser } from '$app/environment';
 import type { ApiResponse } from '@happy-balance/shared-types';
+import { entityHeaders } from '$lib/stores/entity';
 
 // Re-export for consumers that import from here
 export type { ApiResponse } from '@happy-balance/shared-types';
@@ -51,7 +52,7 @@ export function configureApiClient(config: {
  * Build headers for requests
  */
 function buildHeaders(options?: { contentType?: string }): HeadersInit {
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { ...entityHeaders() };
 
   // Add auth token if available
   const token = getAccessToken?.();
