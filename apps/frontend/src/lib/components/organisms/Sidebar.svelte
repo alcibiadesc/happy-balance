@@ -3,6 +3,7 @@
   import SidebarHeader from '../molecules/SidebarHeader.svelte';
   import SidebarNavigation from '../molecules/SidebarNavigation.svelte';
   import SidebarFooter from '../molecules/SidebarFooter.svelte';
+  import EntitySwitcher from '../molecules/EntitySwitcher.svelte';
   import { sidebarCollapsed, toggleSidebar, initSidebar } from '$lib/stores/sidebar';
 
   onMount(() => {
@@ -14,6 +15,7 @@
 <aside class="sidebar" class:sidebar--collapsed={$sidebarCollapsed}>
   <div class="sidebar-container">
     <SidebarHeader collapsed={$sidebarCollapsed} onToggle={toggleSidebar} />
+    <EntitySwitcher collapsed={$sidebarCollapsed} />
     <SidebarNavigation collapsed={$sidebarCollapsed} />
     <SidebarFooter collapsed={$sidebarCollapsed} />
   </div>

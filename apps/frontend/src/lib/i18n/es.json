@@ -160,7 +160,7 @@
       "enable_preview_desc": "La vista previa te permite revisar y editar transacciones antes de guardar"
     },
     "upload": {
-      "choose_file": "Elige un archivo CSV",
+      "choose_file": "Elige un extracto (CSV o Excel)",
       "drag_drop": "O arrastra y suelta tu archivo aquí • Máx 10MB",
       "processing": "Procesando...",
       "ready": "Listo"
@@ -209,11 +209,12 @@
       "import_count_plural": "Importar {count} Transacciones"
     },
     "errors": {
-      "invalid_file": "Por favor selecciona un archivo CSV",
+      "invalid_file": "Selecciona un extracto CSV (N26) o Excel (Santander)",
       "file_too_large": "El archivo debe ser menor a 10MB",
       "no_transactions": "No se encontraron transacciones válidas en el archivo",
-      "parse_failed": "Error al procesar el archivo CSV",
-      "import_failed": "Error al importar transacciones"
+      "parse_failed": "Error al procesar el archivo",
+      "import_failed": "Error al importar transacciones",
+      "unsupported_bank": "No reconozco este extracto: por ahora se admiten N26 (CSV) y Santander (Excel)"
     },
     "duplicate_reasons": {
       "file": "Transacción idéntica encontrada en el archivo",
@@ -535,5 +536,9 @@
     "link_action": "Vincular",
     "linked": "Vinculados",
     "undo": "Deshacer"
+  },
+  "entity": {
+    "label": "Entidad",
+    "all": "Todo"
   }
 }

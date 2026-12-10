@@ -10,6 +10,7 @@
 
   const banks: Bank[] = [
     { id: 'n26', name: 'N26', status: 'supported' },
+    { id: 'santander', name: 'Santander', status: 'supported' },
     { id: 'more', name: 'import.more_banks', status: 'coming-soon' },
   ];
 </script>
@@ -31,7 +32,7 @@
               <path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3" />
             </svg>
           </div>
-          <span class="bank-name">{$t(bank.name)}</span>
+          <span class="bank-name">{bank.status === 'supported' ? bank.name : $t(bank.name)}</span>
         {/if}
         <span
           class="bank-status"

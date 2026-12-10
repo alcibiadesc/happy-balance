@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import { entityWhere } from '../context/entityScope';
 import { MetricsRepository } from '../../domain/metrics/repositories/MetricsRepository';
 import { MetricSnapshot } from '../../domain/metrics/entities/MetricSnapshot';
 import { MetricsPeriod } from '../../domain/metrics/value-objects/MetricsPeriod';
@@ -17,6 +18,7 @@ export class PrismaMetricsRepository implements MetricsRepository {
     const transactions = await this.prisma.transaction.findMany({
       where: {
         userId: this.userId || 'default',
+        ...entityWhere(),
         date: {
           gte: period.startDate,
           lte: period.endDate,
@@ -46,6 +48,7 @@ export class PrismaMetricsRepository implements MetricsRepository {
     const allTransactions = await this.prisma.transaction.findMany({
       where: {
         userId: this.userId || 'default',
+        ...entityWhere(),
         date: {
           gte: minDate,
           lte: maxDate,
@@ -99,6 +102,7 @@ export class PrismaMetricsRepository implements MetricsRepository {
     const transactions = await this.prisma.transaction.findMany({
       where: {
         userId: this.userId || 'default',
+        ...entityWhere(),
         date: {
           gte: period.startDate,
           lte: period.endDate,

@@ -45,6 +45,7 @@ const SelectedTransactionSchema = z.object({
   amount: z.number(),
   description: z.string().optional().default(''),
   currency: z.string().min(3).max(3).default('EUR'),
+  accountId: z.string().max(36).optional(),
 });
 
 const ImportSelectedTransactionsSchema = z.object({
@@ -122,6 +123,7 @@ export class ImportController {
         amount: t.amount,
         description: t.description ?? '',
         currency: t.currency ?? 'EUR',
+        accountId: t.accountId,
       })),
       currency: data.currency ?? 'EUR',
       duplicateDetectionEnabled: data.duplicateDetectionEnabled ?? true,

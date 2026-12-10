@@ -141,3 +141,34 @@ comercio.
 
 Sin `ANTHROPIC_API_KEY` el endpoint responde `configured: false` y no pasa nada
 más; el resto de la aplicación es indiferente a que exista o no.
+
+## Cuentas y entidades
+
+Cada movimiento puede llevar la cuenta de la que sale (`accounts`), y cada
+cuenta pertenece a una **entidad**: «Personal» o una sociedad («Mi Empresa
+SL»). El selector de la barra lateral filtra el dashboard, la lista de
+movimientos, las métricas y la exportación por entidad («Todo» no filtra). Va
+en la cabecera `X-Entity`; un movimiento sin cuenta cuenta como «Personal».
+
+Las cuentas se crean solas al importar:
+
+- **N26 (CSV):** una cuenta por cada valor de la columna «Account Name».
+- **Santander (XLSX de «Movimientos de cuenta»):** se reconoce por el IBAN de
+  la cabecera. Si el titular es una sociedad (acaba en SL, SA, SLU…), la
+  entidad es el nombre del titular; si no, «Personal».
+
+```sh
+ssh nas "$HB importar --simular ~/extracto.xlsx"   # qué entraría, sin escribir
+ssh nas "$HB importar ~/extracto.xlsx ~/n26.csv"   # backup + importación
+ssh nas "$HB cuentas"                               # cuentas, entidad y última fecha
+```
+
+`importar` usa el mismo lector y el mismo deduplicado que la web: se puede
+volver a cargar un extracto que se solapa con lo ya importado y solo entra lo
+nuevo. Además, a los movimientos que ya estaban y aún no tenían cuenta les
+asigna la suya, así que reimportar un CSV antiguo reparte el histórico por
+cuentas sin duplicar nada.
+
+Los traspasos entre entidades (por ejemplo, de tu cuenta a la de la SL) son
+«Movimiento entre cuentas» en los dos lados, igual que entre cuentas propias.
+Cambiar la entidad o el nombre de una cuenta: `PATCH /api/accounts/:id`.

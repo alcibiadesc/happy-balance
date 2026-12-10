@@ -18,6 +18,8 @@ import { createMerchantAliasRoutes } from '@infrastructure/routes/merchantAliasR
 import { createAuthRoutes } from '@infrastructure/routes/authRoutes';
 import { createUserManagementRoutes } from '@infrastructure/routes/userManagementRoutes';
 import { createSystemRoutes } from '@infrastructure/routes/systemRoutes';
+import { createAccountRoutes } from '@infrastructure/routes/accountRoutes';
+import { entityScopeMiddleware } from '@infrastructure/context/entityScope';
 import { errorHandler } from '@infrastructure/middleware/errorHandler';
 import { swaggerSpec } from '@infrastructure/config/swagger';
 import '@infrastructure/routes/swaggerDocs';
@@ -50,6 +52,7 @@ interface RouteDependencies {
  *   GET/POST/PUT/DELETE /api/widgets/*     - Widget settings
  *   GET/POST       /api/backups/*         - Database backups
  *   GET/POST/PUT/DELETE /api/merchant-aliases/* - Merchant alias rules
+ *   GET/PATCH      /api/accounts/*        - Bank accounts grouped by entity
  *   POST           /api/seed/*            - Development seed data
  *   GET            /health                - Health check
  *   GET            /version               - Version info
@@ -83,6 +86,10 @@ export function registerRoutes(app: express.Application, deps: RouteDependencies
   app.use('/api/admin/users', createUserManagementRoutes(userManagementController));
 
   // Core API routes
+  app.use(
+    ['/api/transactions', '/api/dashboard', '/api/metrics', '/api/export'],
+    entityScopeMiddleware
+  );
   app.use('/api/transactions', createTransactionRoutes(controllerFactory));
   app.use('/api/categories', createCategoryRoutes(controllerFactory));
   app.use('/api/dashboard', createDashboardRoutes(controllerFactory));
@@ -95,6 +102,7 @@ export function registerRoutes(app: express.Application, deps: RouteDependencies
   app.use('/api/export', createExportRoutes(controllerFactory));
   app.use('/api/backups', createBackupRoutes());
   app.use('/api/merchant-aliases', createMerchantAliasRoutes(controllerFactory));
+  app.use('/api/accounts', createAccountRoutes(controllerFactory));
 
   // 404 handler
   app.use('*', (req, res) => {

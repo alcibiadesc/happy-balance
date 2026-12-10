@@ -1,4 +1,5 @@
 import { authStore } from '$lib/modules/auth/presentation/stores/authStore.svelte';
+import { entityHeaders } from '$lib/stores/entity';
 
 // Re-export getApiUrl from existing module
 export { getApiUrl, API_BASE } from './api-url';
@@ -9,6 +10,7 @@ export { getApiUrl, API_BASE } from './api-url';
 export function getAuthHeaders(): Record<string, string> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
+    ...entityHeaders(),
   };
 
   const token = authStore.getAccessToken();

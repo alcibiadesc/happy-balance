@@ -32,6 +32,7 @@ model User {
   backupPolicy    BackupPolicy?
   widgetSettings  WidgetSettings[]
   merchantAliases MerchantAlias[]
+  accounts        Account[]
 
   @@index([username])
   @@index([role])
@@ -60,11 +61,13 @@ model Transaction {
   splitPercentage     Decimal?  @db.Decimal(5, 2) // % you pay (0-100, null = 100%)
   linkedTransactionId String?   @db.VarChar(36)    // ID of linked reimbursement
   isReimbursement     Boolean   @default(false)    // This is a reimbursement (not real income)
+  accountId           String?   @db.VarChar(36)
 
   category            Category?     @relation(fields: [categoryId], references: [id])
   user                User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   linkedTransaction   Transaction?  @relation("LinkedTransactions", fields: [linkedTransactionId], references: [id], onDelete: SetNull)
   reimbursements      Transaction[] @relation("LinkedTransactions")
+  account             Account?      @relation(fields: [accountId], references: [id], onDelete: SetNull)
 
   @@index([date])
   @@index([merchant])
@@ -79,7 +82,28 @@ model Transaction {
   @@index([userId, categoryId])
   @@index([linkedTransactionId])
   @@index([isReimbursement])
+  @@index([accountId])
   @@map("transactions")
+}
+
+model Account {
+  id           String        @id @default(uuid()) @db.VarChar(36)
+  name         String        @db.VarChar(100)
+  bank         String        @db.VarChar(50)
+  iban         String?       @db.VarChar(34)
+  externalName String?       @db.VarChar(100)
+  entity       String        @default("Personal") @db.VarChar(100)
+  isActive     Boolean       @default(true)
+  userId       String        @db.VarChar(36)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@unique([userId, name])
+  @@index([userId, entity])
+  @@map("accounts")
 }
 
 model Category {

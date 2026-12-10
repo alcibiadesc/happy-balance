@@ -7,6 +7,7 @@ import { Category } from '../../domain/entities/Category';
 import { Money } from '../../domain/value-objects/Money';
 import { Period } from '../../domain/value-objects/Period';
 import { authStore } from '$lib/modules/auth/presentation/stores/authStore.svelte';
+import { entityHeaders } from '$lib/stores/entity';
 
 interface ApiResponse<T> {
   success: boolean;
@@ -54,6 +55,7 @@ export class ModernApiDashboardRepository implements DashboardRepository {
   private getAuthHeaders(): Record<string, string> {
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
+      ...entityHeaders(),
     };
 
     const token = authStore.getAccessToken();

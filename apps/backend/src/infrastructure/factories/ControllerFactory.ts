@@ -1,3 +1,5 @@
+import { AccountController } from '../controllers/AccountController';
+import { StatementImportService } from '../statements/StatementImportService';
 import { PrismaClient } from '@prisma/client';
 import { TransactionController } from '../controllers/TransactionController';
 import { CategoryController } from '../controllers/CategoryController';
@@ -368,5 +370,12 @@ export class ControllerFactory {
   createMerchantAliasController(userId: string): MerchantAliasController {
     const merchantAliasRepository = new MerchantAliasRepository(this.prisma);
     return new MerchantAliasController(merchantAliasRepository, userId);
+  }
+  createAccountController(userId: string): AccountController {
+    return new AccountController(this.prisma, userId);
+  }
+
+  createStatementImportService(userId: string): StatementImportService {
+    return new StatementImportService(this.prisma, userId);
   }
 }

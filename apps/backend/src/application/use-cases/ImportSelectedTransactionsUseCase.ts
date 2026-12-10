@@ -11,6 +11,7 @@ export interface ImportSelectedTransactionData {
   amount: number;
   description?: string;
   currency: string;
+  accountId?: string;
 }
 
 export interface ImportSelectedTransactionsCommand {
@@ -68,6 +69,7 @@ export class ImportSelectedTransactionsUseCase {
           type: txData.amount < 0 ? "EXPENSE" : "INCOME",
           description: txData.description || "",
           currency: txData.currency,
+          accountId: txData.accountId,
         });
       });
 

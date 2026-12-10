@@ -21,6 +21,7 @@ export class Transaction {
   private _splitPercentage?: number; // % you pay (0-100, undefined = 100%)
   private _linkedTransactionId?: TransactionId; // ID of linked reimbursement
   private _isReimbursement: boolean = false; // This is a reimbursement (not real income)
+  private _accountId?: string;
 
   private constructor(
     private readonly _id: TransactionId,
@@ -144,6 +145,14 @@ export class Transaction {
 
   get isReimbursement(): boolean {
     return this._isReimbursement;
+  }
+
+  get accountId(): string | undefined {
+    return this._accountId;
+  }
+
+  assignToAccount(accountId: string): void {
+    this._accountId = accountId;
   }
 
   // Business methods
@@ -405,6 +414,7 @@ export class Transaction {
       splitPercentage: this._splitPercentage,
       linkedTransactionId: this._linkedTransactionId?.value,
       isReimbursement: this._isReimbursement,
+      accountId: this._accountId,
     };
   }
 
@@ -464,6 +474,7 @@ export class Transaction {
     }
 
     transaction._isSelected = snapshot.isSelected ?? true;
+    transaction._accountId = snapshot.accountId;
     // Hash is already set in constructor, no need to set it again
 
     return Result.ok(transaction);
@@ -486,4 +497,5 @@ export interface TransactionSnapshot {
   splitPercentage?: number;
   linkedTransactionId?: string;
   isReimbursement?: boolean;
+  accountId?: string;
 }

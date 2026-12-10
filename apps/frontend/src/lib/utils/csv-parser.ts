@@ -8,6 +8,8 @@ export interface ParsedTransaction {
   type: string;
   description: string;
   account: string;
+  accountId?: string;
+  entity?: string;
   amount: number;
   originalAmount?: number;
   originalCurrency?: string;
